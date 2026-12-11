@@ -18,6 +18,7 @@ import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
+import { sendInboundPush } from '@/lib/notifications/push'
 import {
   handleTemplateWebhookChange,
   isTemplateWebhookField,
@@ -878,6 +879,18 @@ async function processMessage(
   // update above so the write can be gated on the row's CURRENT status in
   // SQL — see the helper for why that matters.
   await reopenClosedConversation(supabaseAdmin(), conversation)
+
+  // Web Push alert to members' subscribed devices (installed PWA /
+  // browser), so a new customer message is noticed with the app
+  // closed. Awaited inside after() like the other fan-outs;
+  // sendInboundPush never throws and no-ops when VAPID env is unset
+  // or the account has no subscriptions. Fires regardless of flow /
+  // automation consumption below — a human still wants to know.
+  await sendInboundPush(accountId, {
+    title: identityDisplayName(identity) || 'New WhatsApp message',
+    body: contentText || `[${message.type}]`,
+    conversationId: conversation.id,
+  })
 
   // If this contact was a recent broadcast recipient, flag the reply
   // so the broadcast's `replied_count` advances (via the aggregate

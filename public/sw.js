@@ -1,8 +1,8 @@
 // WARCM WhatsApp CRM — Service Worker
-// Version: 1.0.0
+// Version: 1.1.0 (Web Push alerts for new inbound messages)
 // Strict privacy & security rules: NO caching of auth, APIs, or sensitive CRM data.
 
-const CACHE_VERSION = 'v1.0.0';
+const CACHE_VERSION = 'v1.1.0';
 const STATIC_CACHE = `warcm-static-${CACHE_VERSION}`;
 const OFFLINE_URL = '/offline';
 
@@ -105,4 +105,53 @@ self.addEventListener('fetch', (event) => {
       })
     );
   }
+});
+
+// ============================================================
+// Web Push — new inbound WhatsApp message alerts. Payload from
+// src/lib/notifications/push.ts: { title, body, conversation_id, url }
+// ============================================================
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : '' };
+  }
+  const title = data.title || 'New WhatsApp message';
+  const url = data.url || '/inbox';
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || '',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      // One notification per conversation — newer messages replace
+      // the previous alert instead of stacking.
+      tag: data.conversation_id
+        ? `wacrm-conv-${data.conversation_id}`
+        : 'wacrm-message',
+      renotify: true,
+      data: { url },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target =
+    (event.notification.data && event.notification.data.url) || '/inbox';
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clients) => {
+        for (const client of clients) {
+          if (new URL(client.url).origin === self.location.origin) {
+            client.navigate(target);
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow(target);
+      })
+  );
 });

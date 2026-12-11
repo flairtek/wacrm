@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
-import { Bell, BellRing, CircleAlert, Loader2 } from 'lucide-react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Bell, BellRing, CircleAlert, Loader2, Smartphone } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 
@@ -39,6 +39,15 @@ function subscribePermission(onChange: () => void): () => void {
 
 const serverPermission = (): BrowserNotifyPermission => 'unsupported';
 
+// VAPID public key is base64url; pushManager.subscribe wants bytes.
+function urlBase64ToUint8Array(base64: string): Uint8Array {
+  const padding = '='.repeat((4 - (base64.length % 4)) % 4);
+  const raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+
+type PushState = 'checking' | 'unsupported' | 'off' | 'on' | 'busy';
+
 /**
  * "Browser notifications" card — device-scoped opt-in for desktop
  * alerts about new customer messages (issue #516). Persistence is
@@ -54,6 +63,78 @@ export function BrowserNotificationsCard({ className }: { className?: string }) 
     serverPermission,
   );
   const [requesting, setRequesting] = useState(false);
+  const [pushState, setPushState] = useState<PushState>('checking');
+
+  // Web Push (app-closed alerts) state for THIS device.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (
+        !('serviceWorker' in navigator) ||
+        !('PushManager' in window) ||
+        !process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+      ) {
+        if (!cancelled) setPushState('unsupported');
+        return;
+      }
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (!cancelled) setPushState(sub ? 'on' : 'off');
+      } catch {
+        if (!cancelled) setPushState('unsupported');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const togglePush = async (next: boolean) => {
+    setPushState('busy');
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      if (next) {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          toast.error(t('permissionDeniedToast'), {
+            description: t('deniedHint'),
+          });
+          setPushState('off');
+          return;
+        }
+        const sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(
+            process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY as string,
+          ) as BufferSource,
+        });
+        const res = await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sub.toJSON()),
+        });
+        if (!res.ok) throw new Error('subscribe failed');
+        writeBrowserNotifyPref(true);
+        setPushState('on');
+        toast.success(t('pushEnabledToast'));
+      } else {
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) {
+          await fetch('/api/push/subscribe', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ endpoint: sub.endpoint }),
+          }).catch(() => undefined);
+          await sub.unsubscribe();
+        }
+        setPushState('off');
+      }
+    } catch {
+      toast.error(t('pushFailedToast'));
+      setPushState('off');
+    }
+  };
 
   const supported = permission !== 'unsupported';
   const checked = enabled && permission === 'granted';
@@ -159,6 +240,35 @@ export function BrowserNotificationsCard({ className }: { className?: string }) 
               <BellRing className="size-4" />
               {t('sendTest')}
             </Button>
+
+            {pushState !== 'unsupported' && (
+              <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                    <Smartphone className="size-4 text-muted-foreground" />
+                    {t('pushLabel')}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t('pushDesc')}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {(pushState === 'busy' || pushState === 'checking') && (
+                    <Loader2 className="size-4 animate-spin text-muted-foreground" />
+                  )}
+                  <Switch
+                    checked={pushState === 'on'}
+                    onCheckedChange={(next) => void togglePush(next)}
+                    disabled={
+                      pushState === 'busy' ||
+                      pushState === 'checking' ||
+                      permission === 'denied'
+                    }
+                    aria-label={t('pushLabel')}
+                  />
+                </div>
+              </div>
+            )}
           </>
         )}
       </CardContent>

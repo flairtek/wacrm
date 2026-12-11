@@ -1,10 +1,19 @@
 // ============================================================
 // GET /api/v1/conversations/{id} — read one conversation
 // (scope: conversations:read). Account-scoped: a foreign id → 404.
+//
+// DELETE /api/v1/conversations/{id} — delete one conversation.
+// Accepts EITHER a dashboard session with role agent+ OR an API
+// key with scope conversations:write. Account-scoped: a foreign
+// id → 404.
 // ============================================================
 
+import { NextResponse } from 'next/server';
+
 import { requireApiKey } from '@/lib/auth/api-context';
+import { requireRole, toErrorResponse } from '@/lib/auth/account';
 import { ok, fail, toApiErrorResponse } from '@/lib/api/v1/respond';
+import { supabaseAdmin } from '@/lib/automations/admin-client';
 import {
   CONVERSATION_SELECT,
   normalizeConversation,
@@ -39,16 +48,17 @@ export async function GET(
   }
 }
 
-import { requireRole, toErrorResponse } from '@/lib/auth/account';
-import { supabaseAdmin } from '@/lib/automations/admin-client';
-import { NextResponse } from 'next/server';
-
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  // API-key callers present an Authorization header; dashboard
+  // callers authenticate via the session cookie instead.
+  const viaApiKey = Boolean(request.headers.get('authorization'));
   try {
-    const ctx = await requireRole('agent');
+    const ctx = viaApiKey
+      ? await requireApiKey(request, 'conversations:write')
+      : await requireRole('agent');
     const { id } = await params;
 
     // Verify conversation exists and belongs to account
@@ -76,6 +86,6 @@ export async function DELETE(
 
     return NextResponse.json({ ok: true });
   } catch (err) {
-    return toErrorResponse(err);
+    return viaApiKey ? toApiErrorResponse(err) : toErrorResponse(err);
   }
 }

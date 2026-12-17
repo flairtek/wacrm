@@ -1,6 +1,7 @@
 import {
   Bell,
   Bot,
+  Gauge,
   GitBranch,
   LayoutDashboard,
   MessageSquare,
@@ -29,6 +30,8 @@ export const SIDEBAR_NAV_GROUPS: NavGroupConfig[] = [
     groupKey: 'workspace',
     items: [
       { href: '/dashboard', labelKey: 'dashboard', icon: LayoutDashboard },
+      // Operator-only; page itself is allowlist-gated (MASTER_ADMIN_EMAILS).
+      { href: '/master', labelKey: 'master', icon: Gauge },
       { href: '/inbox', labelKey: 'inbox', icon: MessageSquare },
       { href: '/notifications', labelKey: 'notifications', icon: Bell },
     ],

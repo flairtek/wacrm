@@ -1,6 +1,7 @@
 import {
   Bell,
   Bot,
+  FlaskConical,
   Gauge,
   GitBranch,
   LayoutDashboard,
@@ -60,6 +61,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroupConfig[] = [
     groupKey: 'ai',
     items: [
       { href: '/agents', labelKey: 'aiAgents', icon: Bot },
+      { href: '/pilots', labelKey: 'pilots', icon: FlaskConical, beta: true },
     ],
   },
   {

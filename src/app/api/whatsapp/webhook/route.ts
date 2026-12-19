@@ -247,7 +247,25 @@ export async function POST(request: Request) {
     // 401 (not 200) — we want Meta's delivery dashboard to show failures
     // loudly if a misconfiguration causes signatures to stop matching,
     // rather than silently eating events.
-    console.warn('[webhook] rejected request with invalid signature')
+    // Log the (unverified) routing ids only — never body content — so a
+    // tenant whose Meta App secret is missing from META_APP_SECRET can be
+    // identified from logs in seconds (multi-app deployments: each app
+    // signs with its own secret; see docs/multi-waba.md Setup B).
+    let routing = 'unknown'
+    try {
+      const parsed = JSON.parse(rawBody) as { entry?: WhatsAppWebhookEntry[] }
+      const ids = (parsed.entry ?? []).flatMap((e) =>
+        (e.changes ?? []).map(
+          (c) => `waba=${e.id} phone_number_id=${c.value?.metadata?.phone_number_id ?? '?'}`,
+        ),
+      )
+      if (ids.length) routing = [...new Set(ids)].join(' ')
+    } catch { /* keep unknown */ }
+    console.warn(
+      '[webhook] rejected request with invalid signature —',
+      routing,
+      '— if this tenant uses its own Meta App, append that app secret to META_APP_SECRET (comma-separated) and redeploy.',
+    )
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
   }
 

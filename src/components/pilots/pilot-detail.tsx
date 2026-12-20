@@ -11,7 +11,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Pilot } from '@/lib/pilots/pilots';
-import { PilotSimulator } from './pilot-simulator';
+import { PilotWorkingDemo } from './pilot-working-demo';
 
 function Section({
   icon,
@@ -67,14 +67,15 @@ export function PilotDetail({ pilot }: { pilot: Pilot }) {
           {pilot.tagline}
         </p>
         <p className="mt-2 max-w-3xl rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
-          Pilot preview: this page does not send any WhatsApp message or call
-          any AI model. A real pilot runs on your own WhatsApp number with
-          your own Gemini API key (free tier to start), after the go-live
-          gates below are met and you approve the exact wording and audience.
+          Working DEMO: the assistant below replies with real AI from
+          clearly labelled sample data. It does not send any WhatsApp
+          message. A real pilot runs on your own WhatsApp number with
+          your own Gemini API key (free tier to start) and your real
+          approved data, after the go-live gates below are met.
         </p>
       </div>
 
-      <PilotSimulator pilot={pilot} />
+      <PilotWorkingDemo pilot={pilot} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Section
@@ -144,7 +145,7 @@ export function PilotDetail({ pilot }: { pilot: Pilot }) {
 
       <Section
         icon={<ScrollText className="h-5 w-5 text-primary" />}
-        title="Audit log"
+        title="Audit log — example rows"
       >
         <p className="mb-3 text-sm text-muted-foreground">
           Every AI reply, handoff, cap stop and template send is recorded

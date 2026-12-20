@@ -136,7 +136,7 @@ export async function dispatchInboundToAiReply(
       knowledge,
     })
 
-    let { text, handoff, usage } = await generateReply({
+    const { text: rawText, handoff, usage } = await generateReply({
       config,
       systemPrompt,
       messages,
@@ -146,6 +146,7 @@ export async function dispatchInboundToAiReply(
     // anything longer outright (HTTP 400) and the customer gets nothing.
     // Trim an over-long reply instead of losing it entirely (seen
     // 2026-12-07: a 4742-char reply to "Hi" failed to send).
+    let text = rawText
     if (text.length > 4096) {
       text = `${text.slice(0, 4095).trimEnd()}…`
     }

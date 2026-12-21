@@ -2,8 +2,9 @@
  * Pilot catalogue — preview only.
  *
  * These are sellable pilot definitions shown inside WACRM. Nothing here
- * sends a WhatsApp message, calls an AI model, or touches the inbox /
- * agent hot paths. The simulator is a local scripted demo; real go-live
+ * sends a WhatsApp message or touches the inbox / agent hot paths. The
+ * working demo assistant (demo-data.ts + /api/pilots/chat) replies with
+ * real AI from labelled sample data; real go-live
  * happens per client, on the client's own WhatsApp number and their own
  * Gemini API key, after the go-live gates below are met.
  */

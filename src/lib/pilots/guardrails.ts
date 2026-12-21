@@ -154,6 +154,23 @@ export function checkGuardrails(slug: PilotSlug, message: string): GuardrailResu
 
 export type LeadData = Record<string, string>;
 
+/**
+ * Clean a captured name: "mera naam Rahul hai" captures "Rahul hai" —
+ * strip trailing Hindi/Marathi copula/filler words so the lead panel
+ * shows "Rahul". Keeps multi-word names ("Rahul Sharma hai" → both).
+ */
+const NAME_TRAILING_FILLER =
+  /^(hai|hain|hoon|hu|ho|ahe|aahe|ji|please|aur|and)$/i;
+
+export function cleanLeadName(raw: string): string {
+  const words = raw.trim().split(/\s+/).filter(Boolean);
+  while (words.length > 1 && NAME_TRAILING_FILLER.test(words[words.length - 1])) {
+    words.pop();
+  }
+  if (words.length === 1 && NAME_TRAILING_FILLER.test(words[0])) return '';
+  return words.join(' ');
+}
+
 const NAGPUR_AREAS = [
   'Manish Nagar', 'Besa', 'Wardha Road', 'Hingna', 'Pipla', 'MIHAN',
   'Civil Lines', 'Dharampeth', 'Pratap Nagar', 'Manewada', 'Kamptee',
@@ -175,7 +192,10 @@ export function extractLead(
     all.match(/mera naam ([A-Za-z]+(?: [A-Za-z]+)?)/i) ??
     all.match(/\bi am ([A-Z][a-z]+(?: [A-Z][a-z]+)?)\b/) ??
     all.match(/\bmain ([A-Z][a-z]+) hoon\b/i);
-  if (name) lead.name = name[1].trim();
+  if (name) {
+    const cleaned = cleanLeadName(name[1]);
+    if (cleaned) lead.name = cleaned;
+  }
 
   const area = NAGPUR_AREAS.find((a) =>
     new RegExp(a.replace(' ', '\\s'), 'i').test(all),

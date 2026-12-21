@@ -13,6 +13,13 @@ import {
   PILOT_DEMO_INPUT_LIMIT,
   PILOT_DEMO_SESSION_LIMIT,
 } from '@/lib/pilots/guardrails';
+import {
+  detectPilotLanguage,
+  isTransientAiError,
+  languageInstruction,
+  replyMatchesLanguage,
+  withTransientRetry,
+} from '@/lib/pilots/reliability';
 
 /**
  * POST /api/pilots/chat — working DEMO assistants (preview only).
@@ -160,11 +167,53 @@ export async function POST(request: Request) {
       });
     }
 
-    const { text, handoff } = await generateReply({
-      config,
-      systemPrompt: buildPilotSystemPrompt(slug),
-      messages,
-    });
+    // 5) Real AI reply. Transient provider failures (503/429/timeout)
+    // retry twice with backoff — seen live 3/9 attempts. The daily cap
+    // counts once per user message, never per retry. Language is
+    // detected from the visitor's message and enforced; a pure-English
+    // reply to a Hinglish question gets one correction retry.
+    const lang = detectPilotLanguage(lastUser);
+    const systemPrompt = `${buildPilotSystemPrompt(slug)}\n\n${languageInstruction(lang)}`;
+    let result: { text: string; handoff: boolean };
+    try {
+      result = await withTransientRetry(() =>
+        generateReply({ config, systemPrompt, messages }),
+      );
+      if (
+        !result.handoff &&
+        result.text &&
+        !replyMatchesLanguage(lang, result.text)
+      ) {
+        const corrected = await withTransientRetry(() =>
+          generateReply({
+            config,
+            systemPrompt: `${systemPrompt}\n\nYour previous reply was in the wrong language. Rewrite your answer strictly following the LANGUAGE rule above.`,
+            messages,
+          }),
+        ).catch(() => null);
+        if (corrected?.text && replyMatchesLanguage(lang, corrected.text)) {
+          result = corrected;
+        }
+      }
+    } catch (err) {
+      if (isTransientAiError(err)) {
+        // Provider still down after retries — honest message, handoff
+        // offer, no fake reply, cap not consumed.
+        return NextResponse.json({
+          reply:
+            lang === 'hinglish'
+              ? 'Maaf kijiye, assistant abhi jawab nahi de pa raha hai (provider busy hai). Maine chat ek person ko hand over kar di hai — woh yahin reply karega. (DEMO handoff)'
+              : 'Sorry, the assistant could not answer right now (provider busy). I have handed this chat to a person — they will reply here. (DEMO handoff)',
+          handoff: true,
+          handoffReason: 'provider-unavailable',
+          source: 'provider-error',
+          lead,
+          usage,
+        });
+      }
+      throw err;
+    }
+    const { text, handoff } = result;
     const nextUsed = used + 1;
     dailyCalls.set(todayKey(userId), nextUsed);
 

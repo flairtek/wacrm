@@ -35,6 +35,34 @@ interface StoredState {
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
+/** Shared across all three pilots — the server cap is per user, not per pilot. */
+const CAP_STORAGE_KEY = 'pilots-demo:cap';
+
+function readStoredCap(): number {
+  try {
+    const raw = localStorage.getItem(CAP_STORAGE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw) as { capDate?: string; capUsed?: number };
+      if (s.capDate === today()) return s.capUsed ?? 0;
+    }
+  } catch {
+    // ignore corrupt state
+  }
+  return 0;
+}
+
+function readLegacyCap(storageKey: string): number {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (raw) {
+      const s = JSON.parse(raw) as StoredState;
+      if (s.capDate === today()) return s.capUsed ?? 0;
+    }
+  } catch {
+    // ignore corrupt state
+  }
+  return 0;
+}
 const nowTime = () =>
   new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 
@@ -66,11 +94,13 @@ export function PilotWorkingDemo({ pilot }: { pilot: Pilot }) {
         setLead(s.lead ?? {});
         setAudit(s.audit ?? []);
         setHandoff(Boolean(s.handoff));
-        setCapUsed(s.capDate === today() ? (s.capUsed ?? 0) : 0);
       }
     } catch {
       // Corrupt demo state — start fresh.
     }
+    // Cap is shared across pilots; fall back to this pilot's stored
+    // count for state saved before the shared key existed.
+    setCapUsed(Math.max(readStoredCap(), readLegacyCap(storageKey)));
     setLoaded(true);
   }, [storageKey]);
 
@@ -85,6 +115,10 @@ export function PilotWorkingDemo({ pilot }: { pilot: Pilot }) {
       capUsed,
     };
     localStorage.setItem(storageKey, JSON.stringify(state));
+    localStorage.setItem(
+      CAP_STORAGE_KEY,
+      JSON.stringify({ capDate: today(), capUsed }),
+    );
   }, [loaded, messages, lead, audit, handoff, capUsed, storageKey]);
 
   useEffect(() => {
@@ -261,9 +295,9 @@ export function PilotWorkingDemo({ pilot }: { pilot: Pilot }) {
           </Button>
         </form>
         <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-          <Gauge className="h-3.5 w-3.5" /> Daily AI cap (demo): {capUsed}/
-          {PILOT_DEMO_DAILY_CAP} replies used today. At the cap, AI stops
-          and hands to a human.
+          <Gauge className="h-3.5 w-3.5" /> Daily AI cap (demo):{' '}
+          {loaded ? capUsed : '…'}/{PILOT_DEMO_DAILY_CAP} replies used
+          today. At the cap, AI stops and hands to a human.
         </p>
       </div>
 

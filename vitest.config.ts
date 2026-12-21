@@ -3,7 +3,14 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
-    alias: { "@app-messages": new URL("./messages/en.json", import.meta.url).pathname },
+    alias: {
+      // Explicit @ alias: test files are excluded from the production
+      // tsconfig (so `next build` does not type-check them), which
+      // would otherwise break tsconfigPaths resolution for tests
+      // and their vi.mock("@/...") calls.
+      "@": new URL("./src", import.meta.url).pathname,
+      "@app-messages": new URL("./messages/en.json", import.meta.url).pathname,
+    },
   },
   test: {
     environment: "node",

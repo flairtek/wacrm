@@ -33,10 +33,17 @@ export function QuickReplyPicker({
   const [items, setItems] = useState<QuickReply[]>([]);
   const [loading, setLoading] = useState(false);
 
+  // Show the spinner from the first frame the dialog opens (render-time
+  // adjustment on the open transition), not after an effect runs.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (prevOpen !== open) {
+    setPrevOpen(open);
+    if (open) setLoading(true);
+  }
+
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    setLoading(true);
     void (async () => {
       try {
         const res = await fetch("/api/quick-replies", { cache: "no-store" });

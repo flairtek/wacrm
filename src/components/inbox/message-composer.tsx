@@ -451,6 +451,12 @@ export function MessageComposer({
     [removeStaged, t],
   );
 
+  const stopRecording = useCallback(() => {
+    clearTimer();
+    setRecording(false);
+    void recorderRef.current?.stop().catch(() => {});
+  }, [clearTimer]);
+
   const startRecording = useCallback(async () => {
     if (inputsDisabled || busy || recording) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof AudioContext === "undefined") {
@@ -477,19 +483,21 @@ export function MessageComposer({
       await recorder.start();
       setRecording(true);
       setRecordSeconds(0);
-      timerRef.current = setInterval(() => setRecordSeconds((s) => s + 1), 1000);
+      // Auto-stop at the cap so a forgotten recording can't blow the
+      // upload size limit. Checked in the timer tick itself (the event
+      // that crosses the cap), not in an effect watching the counter.
+      let elapsed = 0;
+      timerRef.current = setInterval(() => {
+        elapsed += 1;
+        setRecordSeconds(elapsed);
+        if (elapsed >= MAX_RECORDING_SECONDS) stopRecording();
+      }, 1000);
     } catch {
       void recorderRef.current?.stop().catch(() => {});
       recorderRef.current = null;
       toast.error(t("microphoneDenied"));
     }
-  }, [inputsDisabled, busy, recording, finalizeRecording, t]);
-
-  const stopRecording = useCallback(() => {
-    clearTimer();
-    setRecording(false);
-    void recorderRef.current?.stop().catch(() => {});
-  }, [clearTimer]);
+  }, [inputsDisabled, busy, recording, finalizeRecording, stopRecording, t]);
 
   const cancelRecording = useCallback(() => {
     cancelledRef.current = true;
@@ -497,14 +505,6 @@ export function MessageComposer({
     setRecording(false);
     void recorderRef.current?.stop().catch(() => {});
   }, [clearTimer]);
-
-  // Auto-stop at the cap so a forgotten recording can't blow the
-  // upload size limit.
-  useEffect(() => {
-    if (recording && recordSeconds >= MAX_RECORDING_SECONDS) {
-      stopRecording();
-    }
-  }, [recording, recordSeconds, stopRecording]);
 
   // ---- Draft send / discard -----------------------------------------
 

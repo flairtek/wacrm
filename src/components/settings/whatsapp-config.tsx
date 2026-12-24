@@ -235,6 +235,7 @@ export function WhatsAppConfig() {
     if (authLoading || profileLoading) return;
     if (!user || !accountId) {
       loadedAccountIdRef.current = null;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- auth-gated fetch effect: clears the loading flag when signed out, otherwise fetches — setState after await; data-library migration out of scope for this lint fix
       setLoading(false);
       return;
     }

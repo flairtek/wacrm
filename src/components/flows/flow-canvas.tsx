@@ -352,9 +352,16 @@ function FlowCanvasInner() {
 
   const [rfNodes, setRfNodes] = useState<RfNode<NodeData>[]>(derivedRfNodes);
 
-  useEffect(() => {
+  // Sync the controlled React-Flow nodes when the derived set changes
+  // (builder edit, entry/flash change). Render-time adjustment instead
+  // of an effect so the canvas never paints one frame with stale nodes;
+  // local drag updates via onNodesChange still own rfNodes between syncs.
+  const [prevDerivedRfNodes, setPrevDerivedRfNodes] =
+    useState(derivedRfNodes);
+  if (prevDerivedRfNodes !== derivedRfNodes) {
+    setPrevDerivedRfNodes(derivedRfNodes);
     setRfNodes(derivedRfNodes);
-  }, [derivedRfNodes]);
+  }
 
   const rfEdges = useMemo(() => {
     const canvasEdges = deriveCanvasEdges(builderNodes);

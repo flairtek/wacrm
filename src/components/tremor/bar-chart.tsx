@@ -181,12 +181,13 @@ const ScrollButton = ({ icon, onClick, disabled }: ScrollButtonProps) => {
     return () => clearInterval(intervalRef.current as NodeJS.Timeout)
   }, [isPressed, onClick])
 
-  React.useEffect(() => {
-    if (disabled) {
-      clearInterval(intervalRef.current as NodeJS.Timeout)
-      setIsPressed(false)
-    }
-  }, [disabled])
+  // Becoming disabled cancels a held press. Render-time adjustment so
+  // the interval effect above tears the timer down in the same commit.
+  const [prevDisabled, setPrevDisabled] = React.useState(disabled)
+  if (prevDisabled !== disabled) {
+    setPrevDisabled(disabled)
+    if (disabled) setIsPressed(false)
+  }
 
   return (
     <button

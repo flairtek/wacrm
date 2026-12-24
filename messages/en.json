@@ -409,7 +409,9 @@
       "toastBulkDeleted": "{count} contacts deleted",
       "filterByTag": "Filter by {name}",
       "removeTagFilter": "Remove {name} filter",
-      "selectContact": "Select {name}"
+      "selectContact": "Select {name}",
+      "segmentsBtn": "Segments",
+      "mergeBtn": "Merge duplicates"
     },
     "form": {
       "addTitle": "Add Contact",
@@ -581,6 +583,47 @@
       "toastRenameFailed": "Could not rename field.",
       "toastDeleteFailed": "Could not delete field.",
       "toastDeleted": "Deleted \"{name}\"."
+    },
+    "segments": {
+      "title": "Saved segments",
+      "desc": "Named audience filters you can reuse in broadcasts. Each brand account has its own segments.",
+      "empty": "No segments yet. Create your first one below.",
+      "createTitle": "New segment",
+      "editTitle": "Edit segment",
+      "namePlaceholder": "e.g. Nagpur builders",
+      "tags": "Tags (any of)",
+      "noTags": "No tags yet.",
+      "stages": "Pipeline stages (any of)",
+      "noStages": "No pipeline stages yet.",
+      "activityAny": "Last activity: any time",
+      "activityActive": "Active within last…",
+      "activityInactive": "Inactive for…",
+      "daysPlaceholder": "Days",
+      "activeWithinDays": "active in last {days} days",
+      "inactiveForDays": "inactive {days}+ days",
+      "create": "Create segment",
+      "save": "Save",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "delete": "Delete",
+      "created": "Segment created.",
+      "updated": "Segment updated.",
+      "saveError": "Couldn't save the segment.",
+      "deleteError": "Couldn't delete the segment.",
+      "deleteConfirm": "Delete segment \"{name}\"? Broadcasts already sent are not affected."
+    },
+    "merge": {
+      "title": "Merge duplicate contacts",
+      "desc": "Contacts sharing the same number with different prefixes (+91 / 0 / bare). Pick the contact to keep; conversations, notes, deals and tags move to it and an audit record is saved. Nothing merges without your confirm.",
+      "none": "No possible duplicates found.",
+      "sameNumber": "Same number ending {number}",
+      "unnamed": "Unnamed contact",
+      "keep": "keep this one",
+      "counts": "{conversations} conversation(s) · {notes} note(s) · {deals} deal(s) · {tags} tag(s)",
+      "mergeBtn": "Merge into selected",
+      "confirm": "Merge {count} duplicate(s) into {name}? Their history moves to the kept contact and the duplicate rows are deleted.",
+      "merged": "Contacts merged.",
+      "mergeError": "Couldn't merge: {message}"
     }
   },
   "Pipelines": {
@@ -821,7 +864,8 @@
           "all": "All Contacts",
           "tags": "Filter by Tags",
           "customField": "Custom Field",
-          "csv": "Upload CSV"
+          "csv": "Upload CSV",
+          "segment": "Saved Segment"
         },
         "allDesc": "Send to all {count} contacts in your database.",
         "allDescLoading": "Send to all contacts in your database.",
@@ -852,7 +896,10 @@
         "audienceSummary": "Audience Summary",
         "calculating": "Calculating…",
         "estimatedRecipients": "estimated recipients",
-        "selectTypeForEstimate": "Select an audience type to see the estimate."
+        "selectTypeForEstimate": "Select an audience type to see the estimate.",
+        "segmentDesc": "Reuse a saved audience filter",
+        "selectSegment": "Select a segment",
+        "noSegments": "No segments yet. Create one in Contacts → Segments."
       },
       "personalize": {
         "title": "Personalize Variables",
@@ -913,7 +960,13 @@
         "estimatedReach": "Estimated Reach",
         "language": "Language",
         "confirmTitle": "Confirm Broadcast",
-        "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone."
+        "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone.",
+        "audienceSegment": "Saved segment",
+        "costTitle": "Estimated cost",
+        "costInclGst": "incl. GST, if all delivered",
+        "costBreakdown": "{count} recipients × {category} {perMessage} = {subtotal} + GST {gst}",
+        "costNote": "Estimate at Meta India rates effective {date}, before delivery failures. Non-India numbers are charged at their own country rate. Verify in your Meta billing.",
+        "confirmCost": "Estimated cost: {total} incl. GST if all delivered."
       }
     },
     "sending": {
@@ -982,7 +1035,8 @@
       "status": {
         "success": "success",
         "partial": "partial",
-        "failed": "failed"
+        "failed": "failed",
+        "skipped_cooldown": "skipped (cooldown)"
       },
       "back": "Back",
       "backAria": "Back"
@@ -1157,7 +1211,9 @@
         "matchExact": "Exact",
         "waitForReply": "Wait for reply before continuing",
         "waitForReplyHint": "Pauses here until the customer taps a button or replies (up to 24h). The steps after this one, including If/Else on message content, then use their reply.",
-        "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed."
+        "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed.",
+        "cooldown": "Cooldown per contact (minutes)",
+        "cooldownHint": "After this automation fires for a contact, repeat keyword matches from them are skipped until this expires. Blank = no cooldown. 60 is a sensible start."
       },
       "preview": {
         "noText": "no text yet",
@@ -2385,7 +2441,8 @@
       "conversationNotInAccount": "conversation does not belong to this account",
       "noContactForConversation": "cannot resolve conversation: no contact",
       "noConversation": "cannot send: contact has no existing conversation",
-      "tagAddedNoConversation": "tag_added automation cannot send: contact has no existing conversation"
+      "tagAddedNoConversation": "tag_added automation cannot send: contact has no existing conversation",
+      "cooldownSkipped": "skipped: per-contact cooldown ({minutes} min) still active"
     }
   },
   "Validation": {
@@ -2729,6 +2786,11 @@
       "submitFailed": "Failed to submit template.",
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
+    },
+    "segments": {
+      "nameRequired": "Give the segment a name.",
+      "filterRequired": "Add at least one tag, stage or activity filter.",
+      "nameTaken": "A segment with this name already exists."
     }
   }
 }

@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { countAudience } from '@/lib/broadcast-audience';
+import { countAudience, type AudienceConfig, type AudienceType, type CustomFieldFilter, type CustomFieldOperator } from '@/lib/broadcast-audience';
+import { normalizeSegmentFilters, type ContactSegment } from '@/lib/segments';
 import { parseBroadcastCsv } from '@/lib/broadcast-csv';
 import { CustomField, Tag } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import {
   Filter,
   Upload,
   FileText,
+  Layers,
   Loader2,
   ArrowRight,
   ArrowLeft,
@@ -20,22 +22,6 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv';
-type CustomFieldOperator = 'is' | 'is_not' | 'contains';
-
-interface CustomFieldFilter {
-  fieldId: string;
-  operator: CustomFieldOperator;
-  value: string;
-}
-
-interface AudienceConfig {
-  type: AudienceType;
-  tagIds?: string[];
-  customField?: CustomFieldFilter;
-  csvContacts?: { phone: string; name?: string }[];
-  excludeTagIds?: string[];
-}
 
 interface Step2Props {
   audience: AudienceConfig;
@@ -83,6 +69,12 @@ export function Step2SelectAudience({
       icon: Filter,
     },
     {
+      type: 'segment',
+      label: t('selectAudience.method.segment'),
+      description: t('selectAudience.segmentDesc'),
+      icon: Layers,
+    },
+    {
       type: 'csv',
       label: t('selectAudience.method.csv'),
       description: t('selectAudience.csvDesc'),
@@ -99,6 +91,8 @@ export function Step2SelectAudience({
   // themselves live on `audience.csvContacts` (owned by the wizard) so
   // they survive stepping forward and back.
   const [pickedCsvName, setPickedCsvName] = useState<string | null>(null);
+  const [segments, setSegments] = useState<ContactSegment[]>([]);
+  const [loadingSegments, setLoadingSegments] = useState(false);
   const csvInputRef = useRef<HTMLInputElement>(null);
 
   const csvCount = audience.csvContacts?.length ?? 0;
@@ -121,6 +115,26 @@ export function Step2SelectAudience({
     }
     fetchTags();
   }, []);
+
+  useEffect(() => {
+    if (audience.type !== 'segment') return;
+    async function fetchSegments() {
+      setLoadingSegments(true);
+      try {
+        const res = await fetch('/api/segments');
+        const data = await res.json().catch(() => ({}));
+        setSegments(
+          (data.segments ?? []).map((seg: ContactSegment) => ({
+            ...seg,
+            filters: normalizeSegmentFilters(seg.filters),
+          })),
+        );
+      } finally {
+        setLoadingSegments(false);
+      }
+    }
+    fetchSegments();
+  }, [audience.type]);
 
   // Lazy-load custom fields only when that audience type is active.
   useEffect(() => {
@@ -151,6 +165,7 @@ export function Step2SelectAudience({
           customField: audience.customField,
           csvContacts: audience.csvContacts,
           excludeTagIds: audience.excludeTagIds,
+          segmentFilters: audience.segmentFilters,
         }),
       );
     } catch {
@@ -164,6 +179,7 @@ export function Step2SelectAudience({
     audience.customField,
     audience.csvContacts,
     audience.excludeTagIds,
+    audience.segmentFilters,
   ]);
 
   useEffect(() => {
@@ -236,7 +252,8 @@ export function Step2SelectAudience({
       audience.customField.value.length > 0) ||
     (audience.type === 'csv' &&
       audience.csvContacts &&
-      audience.csvContacts.length > 0);
+      audience.csvContacts.length > 0) ||
+    (audience.type === 'segment' && !!audience.segmentId);
 
   return (
     <div className="space-y-6">
@@ -267,6 +284,14 @@ export function Step2SelectAudience({
                       : undefined,
                   csvContacts:
                     option.type === 'csv' ? audience.csvContacts : undefined,
+                  segmentId:
+                    option.type === 'segment' ? audience.segmentId : undefined,
+                  segmentName:
+                    option.type === 'segment' ? audience.segmentName : undefined,
+                  segmentFilters:
+                    option.type === 'segment'
+                      ? audience.segmentFilters
+                      : undefined,
                 })
               }
               className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all ${
@@ -377,6 +402,47 @@ export function Step2SelectAudience({
                 className="h-9 rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
+          )}
+        </div>
+      )}
+
+      {audience.type === 'segment' && (
+        <div className="space-y-2 rounded-xl border border-border bg-card/50 p-4">
+          <p className="text-sm font-medium text-foreground">
+            {t('selectAudience.selectSegment')}
+          </p>
+          {loadingSegments ? (
+            <Loader2 className="h-5 w-5 animate-spin text-primary" />
+          ) : segments.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {t('selectAudience.noSegments')}
+            </p>
+          ) : (
+            segments.map((segment) => {
+              const isSelected = audience.segmentId === segment.id;
+              return (
+                <button
+                  key={segment.id}
+                  type="button"
+                  onClick={() =>
+                    onUpdate({
+                      ...audience,
+                      segmentId: segment.id,
+                      segmentName: segment.name,
+                      segmentFilters: segment.filters,
+                    })
+                  }
+                  className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm ${
+                    isSelected
+                      ? 'border-primary bg-primary/5 text-foreground ring-1 ring-primary/30'
+                      : 'border-border bg-muted/40 text-muted-foreground hover:border-border'
+                  }`}
+                >
+                  <span className="font-medium">{segment.name}</span>
+                  <Layers className="h-4 w-4 shrink-0" />
+                </button>
+              );
+            })
           )}
         </div>
       )}

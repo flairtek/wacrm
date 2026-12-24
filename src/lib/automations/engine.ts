@@ -25,6 +25,7 @@ import { engineSendText, engineSendTemplate, engineSendInteractive } from './met
 import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { getT } from '@/lib/i18n/translate'
+import { cooldownMinutesFromConfig, isOnCooldown } from './cooldown'
 
 /** Step errors land in automation_logs and are shown on the logs page. */
 const tErr = getT('LibErrors.engine')
@@ -138,6 +139,7 @@ export async function runAutomationsForTrigger(input: DispatchInput): Promise<vo
     for (const automation of automations as Automation[]) {
       if (!triggerMatches(automation, input.context)) continue
       try {
+        if (await skippedByCooldown(db, automation, input)) continue
         await executeAutomation(automation, input)
       } catch (err) {
         console.error('[automations] execute failed:', automation.id, err)
@@ -146,6 +148,54 @@ export async function runAutomationsForTrigger(input: DispatchInput): Promise<vo
   } catch (err) {
     console.error('[automations] dispatch failed:', err)
   }
+}
+
+/**
+ * Per-contact keyword cooldown. When `trigger_config.cooldown_minutes`
+ * is set and this automation already ran for the contact inside that
+ * window, record a `skipped_cooldown` log row (visible in the logs
+ * UI, not counted as an execution) and return true. Absent/0 means
+ * no cooldown, so pre-feature automations are unchanged. Fails open:
+ * a lookup error never blocks a customer's automation.
+ */
+async function skippedByCooldown(
+  db: ReturnType<typeof supabaseAdmin>,
+  automation: Automation,
+  input: DispatchInput,
+): Promise<boolean> {
+  if (automation.trigger_type !== 'keyword_match' || !input.contactId) return false
+  const minutes = cooldownMinutesFromConfig(
+    automation.trigger_config as Record<string, unknown>,
+  )
+  if (minutes <= 0) return false
+
+  const { data: last, error } = await db
+    .from('automation_logs')
+    .select('created_at')
+    .eq('automation_id', automation.id)
+    .eq('contact_id', input.contactId)
+    .neq('status', 'skipped_cooldown')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) {
+    console.error('[automations] cooldown lookup failed:', error)
+    return false
+  }
+  if (!isOnCooldown(last?.created_at, minutes)) return false
+
+  const { error: logErr } = await db.from('automation_logs').insert({
+    automation_id: automation.id,
+    account_id: automation.account_id,
+    user_id: automation.user_id,
+    contact_id: input.contactId,
+    trigger_event: input.triggerType,
+    steps_executed: [],
+    status: 'skipped_cooldown',
+    error_message: tErr('cooldownSkipped', { minutes }),
+  })
+  if (logErr) console.error('[automations] cooldown log failed:', logErr)
+  return true
 }
 
 /**

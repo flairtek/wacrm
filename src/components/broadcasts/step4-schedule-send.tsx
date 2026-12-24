@@ -15,7 +15,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { ArrowLeft, Send, Loader2, Users, Save } from 'lucide-react';
+import { ArrowLeft, Send, Loader2, Users, Save, IndianRupee } from 'lucide-react';
+import { estimateBroadcastCost, formatInr, formatRateInr } from '@/lib/broadcast-cost';
 import { useTranslations } from 'next-intl';
 
 interface Step4Props {
@@ -68,7 +69,11 @@ export function Step4ScheduleSend({
         ? t('scheduleSend.audienceTags')
         : audience.type === 'csv'
           ? t('scheduleSend.audienceCsv')
-          : t('scheduleSend.audienceField');
+          : audience.type === 'segment'
+            ? (audience.segmentName ?? t('scheduleSend.audienceSegment'))
+            : t('scheduleSend.audienceField');
+
+  const cost = estimateBroadcastCost(estimatedReach, template.category);
 
   return (
     <div className="space-y-6">
@@ -120,6 +125,40 @@ export function Step4ScheduleSend({
             <p className="text-foreground">{template.language ?? 'en_US'}</p>
           </div>
         </div>
+      </div>
+
+      {/* Cost estimate — see the Meta bill before sending */}
+      <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-2">
+        <div className="flex items-center gap-2">
+          <IndianRupee className="h-4 w-4 text-primary" />
+          <p className="text-sm font-medium text-foreground">
+            {t('scheduleSend.costTitle')}
+          </p>
+        </div>
+        {loadingReach ? (
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+        ) : (
+          <>
+            <p className="text-2xl font-semibold text-foreground">
+              {formatInr(cost.total)}
+              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                {t('scheduleSend.costInclGst')}
+              </span>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {t('scheduleSend.costBreakdown', {
+                count: cost.recipients,
+                category: cost.category,
+                perMessage: formatRateInr(cost.perMessage),
+                subtotal: formatInr(cost.subtotal),
+                gst: formatInr(cost.gst),
+              })}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {t('scheduleSend.costNote', { date: cost.effectiveFrom })}
+            </p>
+          </>
+        )}
       </div>
 
       {/* Processing overlay */}
@@ -189,6 +228,9 @@ export function Step4ScheduleSend({
                   ),
                 })}
               </DialogDescription>
+              <p className="text-sm text-muted-foreground">
+                {t('scheduleSend.confirmCost', { total: formatInr(cost.total) })}
+              </p>
             </DialogHeader>
             <DialogFooter>
               <Button

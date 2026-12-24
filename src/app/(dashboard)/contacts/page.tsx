@@ -54,6 +54,8 @@ import { ContactForm } from '@/components/contacts/contact-form';
 import { ContactDetailView } from '@/components/contacts/contact-detail-view';
 import { ImportModal } from '@/components/contacts/import-modal';
 import { CustomFieldsManager } from '@/components/contacts/custom-fields-manager';
+import { SegmentsManager } from '@/components/contacts/segments-manager';
+import { MergeDuplicates } from '@/components/contacts/merge-duplicates';
 import { useCan } from '@/hooks/use-can';
 import { GatedButton } from '@/components/ui/gated-button';
 import { useTranslations } from 'next-intl';
@@ -87,6 +89,8 @@ export default function ContactsPage() {
   const [detailContactId, setDetailContactId] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [customFieldsOpen, setCustomFieldsOpen] = useState(false);
+  const [segmentsOpen, setSegmentsOpen] = useState(false);
+  const [mergeOpen, setMergeOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Contact | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -350,7 +354,7 @@ export default function ContactsPage() {
             {totalCount > 0 ? t('subtitle', { count: totalCount }) : t('subtitleZero')}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {canEditSettings && (
             <Button
               variant="outline"
@@ -360,6 +364,24 @@ export default function ContactsPage() {
               <SlidersHorizontal className="size-4" />
               {t('customFieldsBtn')}
             </Button>
+          )}
+          {canEdit && (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => setSegmentsOpen(true)}
+                className="border-border text-muted-foreground hover:bg-muted"
+              >
+                {t('segmentsBtn')}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setMergeOpen(true)}
+                className="border-border text-muted-foreground hover:bg-muted"
+              >
+                {t('mergeBtn')}
+              </Button>
+            </>
           )}
           <GatedButton
             variant="outline"
@@ -767,6 +789,17 @@ export default function ContactsPage() {
           open={customFieldsOpen}
           onOpenChange={setCustomFieldsOpen}
         />
+      )}
+
+      {canEdit && (
+        <>
+          <SegmentsManager open={segmentsOpen} onOpenChange={setSegmentsOpen} />
+          <MergeDuplicates
+            open={mergeOpen}
+            onOpenChange={setMergeOpen}
+            onMerged={fetchContacts}
+          />
+        </>
       )}
 
       {/* Delete Confirmation */}

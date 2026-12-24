@@ -409,7 +409,9 @@
       "toastBulkDeleted": "연락처 {count}개가 삭제되었습니다",
       "filterByTag": "{name}(으)로 필터링",
       "removeTagFilter": "{name} 필터 제거",
-      "selectContact": "{name} 선택"
+      "selectContact": "{name} 선택",
+      "segmentsBtn": "세그먼트",
+      "mergeBtn": "중복 병합"
     },
     "form": {
       "addTitle": "연락처 추가",
@@ -581,6 +583,47 @@
       "toastRenameFailed": "필드 이름을 변경할 수 없습니다.",
       "toastDeleteFailed": "필드를 삭제할 수 없습니다.",
       "toastDeleted": "\"{name}\"을(를) 삭제했습니다."
+    },
+    "segments": {
+      "title": "저장된 세그먼트",
+      "desc": "브로드캐스트에서 재사용할 수 있는 이름 있는 대상 필터입니다. 브랜드 계정마다 별도 세그먼트가 있습니다.",
+      "empty": "아직 세그먼트가 없습니다. 아래에서 첫 세그먼트를 만드세요.",
+      "createTitle": "새 세그먼트",
+      "editTitle": "세그먼트 편집",
+      "namePlaceholder": "예: 나그푸르 빌더",
+      "tags": "태그 (중 하나)",
+      "noTags": "아직 태그가 없습니다.",
+      "stages": "파이프라인 단계 (중 하나)",
+      "noStages": "아직 단계가 없습니다.",
+      "activityAny": "마지막 활동: 전체",
+      "activityActive": "최근 … 이내 활동",
+      "activityInactive": "… 이상 비활동",
+      "daysPlaceholder": "일",
+      "activeWithinDays": "최근 {days}일 내 활동",
+      "inactiveForDays": "{days}일 이상 비활동",
+      "create": "세그먼트 만들기",
+      "save": "저장",
+      "cancel": "취소",
+      "edit": "편집",
+      "delete": "삭제",
+      "created": "세그먼트가 생성되었습니다.",
+      "updated": "세그먼트가 업데이트되었습니다.",
+      "saveError": "세그먼트를 저장하지 못했습니다.",
+      "deleteError": "세그먼트를 삭제하지 못했습니다.",
+      "deleteConfirm": "세그먼트 \"{name}\"을(를) 삭제할까요? 이미 보낸 브로드캐스트는 영향을 받지 않습니다."
+    },
+    "merge": {
+      "title": "중복 연락처 병합",
+      "desc": "접두사가 다른 같은 번호의 연락처(+91 / 0 / 없음)입니다. 유지할 연락처를 선택하면 대화, 메모, 거래, 태그가 이동하고 감사 기록이 저장됩니다. 확인 없이 병합되지 않습니다.",
+      "none": "가능한 중복이 없습니다.",
+      "sameNumber": "{number}(으)로 끝나는 같은 번호",
+      "unnamed": "이름 없는 연락처",
+      "keep": "이 연락처 유지",
+      "counts": "대화 {conversations}개 · 메모 {notes}개 · 거래 {deals}개 · 태그 {tags}개",
+      "mergeBtn": "선택한 연락처로 병합",
+      "confirm": "중복 {count}개를 {name}(으)로 병합할까요? 기록이 유지되는 연락처로 이동하고 중복 행은 삭제됩니다.",
+      "merged": "연락처가 병합되었습니다.",
+      "mergeError": "병합하지 못했습니다: {message}"
     }
   },
   "Pipelines": {
@@ -821,7 +864,8 @@
           "all": "전체 연락처",
           "tags": "태그로 필터링",
           "customField": "커스텀 필드",
-          "csv": "CSV 업로드"
+          "csv": "CSV 업로드",
+          "segment": "저장된 세그먼트"
         },
         "allDesc": "데이터베이스의 전체 연락처 {count}명에게 보냅니다.",
         "allDescLoading": "데이터베이스의 전체 연락처에게 보냅니다.",
@@ -852,7 +896,10 @@
         "audienceSummary": "대상 요약",
         "calculating": "계산 중…",
         "estimatedRecipients": "예상 수신자",
-        "selectTypeForEstimate": "예상치를 보려면 대상 유형을 선택하세요."
+        "selectTypeForEstimate": "예상치를 보려면 대상 유형을 선택하세요.",
+        "segmentDesc": "저장된 대상 필터 재사용",
+        "selectSegment": "세그먼트 선택",
+        "noSegments": "아직 세그먼트가 없습니다. 연락처 → 세그먼트에서 만드세요."
       },
       "personalize": {
         "title": "변수 개인화",
@@ -913,7 +960,13 @@
         "estimatedReach": "예상 도달 수",
         "language": "언어",
         "confirmTitle": "브로드캐스트 확인",
-        "confirmDesc": "<b>{template}</b> 템플릿으로 연락처 <b>{count, number}</b>명에게 이 브로드캐스트를 보내려고 합니다. 이 작업은 되돌릴 수 없습니다."
+        "confirmDesc": "<b>{template}</b> 템플릿으로 연락처 <b>{count, number}</b>명에게 이 브로드캐스트를 보내려고 합니다. 이 작업은 되돌릴 수 없습니다.",
+        "audienceSegment": "저장된 세그먼트",
+        "costTitle": "예상 비용",
+        "costInclGst": "GST 포함, 모두 배달 시",
+        "costBreakdown": "수신자 {count}명 × {category} {perMessage} = {subtotal} + GST {gst}",
+        "costNote": "{date}부터 적용되는 Meta 인도 요금 기준 추정치이며 배달 실패 전입니다. 인도 외 번호는 해당 국가 요금이 적용됩니다. Meta 청구에서 확인하세요.",
+        "confirmCost": "예상 비용: 모두 배달 시 GST 포함 {total}."
       }
     },
     "sending": {
@@ -982,7 +1035,8 @@
       "status": {
         "success": "성공",
         "partial": "부분 성공",
-        "failed": "실패"
+        "failed": "실패",
+        "skipped_cooldown": "건너뜀 (쿨다운)"
       },
       "back": "뒤로",
       "backAria": "뒤로"
@@ -1157,7 +1211,9 @@
         "matchExact": "정확히 일치",
         "waitForReply": "계속하기 전에 답장 기다리기",
         "waitForReplyHint": "고객이 버튼을 누르거나 답장할 때까지 여기서 멈춥니다(최대 24시간). 이후 단계(메시지 내용 조건 포함)는 그 답장을 사용합니다.",
-        "closeConversationHint": "대화 상태를 \"닫힘\"으로 설정합니다. 추가 설정이 필요 없습니다."
+        "closeConversationHint": "대화 상태를 \"닫힘\"으로 설정합니다. 추가 설정이 필요 없습니다.",
+        "cooldown": "연락처별 쿨다운 (분)",
+        "cooldownHint": "연락처에 실행된 후 쿨다운이 끝날 때까지 반복 키워드 일치는 건너뜁니다. 비우면 쿨다운 없음. 60분이 적당합니다."
       },
       "preview": {
         "noText": "아직 텍스트 없음",
@@ -2385,7 +2441,8 @@
       "conversationNotInAccount": "대화가 이 계정에 속하지 않습니다",
       "noContactForConversation": "대화를 확인할 수 없습니다: 연락처 없음",
       "noConversation": "전송할 수 없습니다: 연락처에 기존 대화가 없습니다",
-      "tagAddedNoConversation": "tag_added 자동화가 전송할 수 없습니다: 연락처에 기존 대화가 없습니다"
+      "tagAddedNoConversation": "tag_added 자동화가 전송할 수 없습니다: 연락처에 기존 대화가 없습니다",
+      "cooldownSkipped": "건너뜀: 연락처별 쿨다운({minutes}분) 활성 중"
     }
   },
   "Validation": {
@@ -2729,6 +2786,11 @@
       "submitFailed": "템플릿을 제출하지 못했습니다.",
       "metaApiStatus": "Meta API 오류: {status}",
       "syncFailed": "템플릿을 동기화하지 못했습니다"
+    },
+    "segments": {
+      "nameRequired": "세그먼트 이름을 입력하세요.",
+      "filterRequired": "태그, 단계 또는 활동 필터를 하나 이상 추가하세요.",
+      "nameTaken": "이 이름의 세그먼트가 이미 있습니다."
     }
   }
 }

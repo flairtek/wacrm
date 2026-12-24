@@ -409,7 +409,9 @@
       "toastBulkDeleted": "{count} contatos excluídos",
       "filterByTag": "Filtrar por {name}",
       "removeTagFilter": "Remover o filtro {name}",
-      "selectContact": "Selecionar {name}"
+      "selectContact": "Selecionar {name}",
+      "segmentsBtn": "Segmentos",
+      "mergeBtn": "Mesclar duplicados"
     },
     "form": {
       "addTitle": "Adicionar contato",
@@ -581,6 +583,47 @@
       "toastRenameFailed": "Não foi possível renomear o campo.",
       "toastDeleteFailed": "Não foi possível excluir o campo.",
       "toastDeleted": "\"{name}\" excluído."
+    },
+    "segments": {
+      "title": "Segmentos salvos",
+      "desc": "Filtros de audiência nomeados para reutilizar em transmissões. Cada conta de marca tem seus próprios segmentos.",
+      "empty": "Nenhum segmento ainda. Crie o primeiro abaixo.",
+      "createTitle": "Novo segmento",
+      "editTitle": "Editar segmento",
+      "namePlaceholder": "ex. Construtores de Nagpur",
+      "tags": "Tags (qualquer uma)",
+      "noTags": "Nenhuma tag ainda.",
+      "stages": "Etapas do pipeline (qualquer uma)",
+      "noStages": "Nenhuma etapa ainda.",
+      "activityAny": "Última atividade: qualquer momento",
+      "activityActive": "Ativo nos últimos…",
+      "activityInactive": "Inativo há…",
+      "daysPlaceholder": "Dias",
+      "activeWithinDays": "ativo nos últimos {days} dias",
+      "inactiveForDays": "inativo há {days}+ dias",
+      "create": "Criar segmento",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "edit": "Editar",
+      "delete": "Excluir",
+      "created": "Segmento criado.",
+      "updated": "Segmento atualizado.",
+      "saveError": "Não foi possível salvar o segmento.",
+      "deleteError": "Não foi possível excluir o segmento.",
+      "deleteConfirm": "Excluir o segmento \"{name}\"? Transmissões já enviadas não são afetadas."
+    },
+    "merge": {
+      "title": "Mesclar contatos duplicados",
+      "desc": "Contatos com o mesmo número e prefixos diferentes (+91 / 0 / sem prefixo). Escolha o contato a manter; conversas, notas, negócios e tags movem para ele e um registro de auditoria é salvo. Nada mescla sem sua confirmação.",
+      "none": "Nenhum possível duplicado encontrado.",
+      "sameNumber": "Mesmo número terminando em {number}",
+      "unnamed": "Contato sem nome",
+      "keep": "manter este",
+      "counts": "{conversations} conversa(s) · {notes} nota(s) · {deals} negócio(s) · {tags} tag(s)",
+      "mergeBtn": "Mesclar no selecionado",
+      "confirm": "Mesclar {count} duplicado(s) em {name}? O histórico move para o contato mantido e as linhas duplicadas são excluídas.",
+      "merged": "Contatos mesclados.",
+      "mergeError": "Não foi possível mesclar: {message}"
     }
   },
   "Pipelines": {
@@ -821,7 +864,8 @@
           "all": "Todos os contatos",
           "tags": "Filtrar por tags",
           "customField": "Campo personalizado",
-          "csv": "Enviar CSV"
+          "csv": "Enviar CSV",
+          "segment": "Segmento salvo"
         },
         "allDesc": "Enviar para todos os {count} contatos do seu banco de dados.",
         "allDescLoading": "Enviar para todos os contatos do seu banco de dados.",
@@ -852,7 +896,10 @@
         "audienceSummary": "Resumo do público",
         "calculating": "Calculando…",
         "estimatedRecipients": "destinatários estimados",
-        "selectTypeForEstimate": "Selecione um tipo de público para ver a estimativa."
+        "selectTypeForEstimate": "Selecione um tipo de público para ver a estimativa.",
+        "segmentDesc": "Reutilize um filtro de audiência salvo",
+        "selectSegment": "Selecione um segmento",
+        "noSegments": "Nenhum segmento ainda. Crie um em Contatos → Segmentos."
       },
       "personalize": {
         "title": "Personalizar variáveis",
@@ -913,7 +960,13 @@
         "estimatedReach": "Alcance estimado",
         "language": "Idioma",
         "confirmTitle": "Confirmar disparo",
-        "confirmDesc": "Você está prestes a enviar este disparo para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} usando o modelo <b>{template}</b>. Esta ação não pode ser desfeita."
+        "confirmDesc": "Você está prestes a enviar este disparo para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} usando o modelo <b>{template}</b>. Esta ação não pode ser desfeita.",
+        "audienceSegment": "Segmento salvo",
+        "costTitle": "Custo estimado",
+        "costInclGst": "com GST, se tudo for entregue",
+        "costBreakdown": "{count} destinatários × {category} {perMessage} = {subtotal} + GST {gst}",
+        "costNote": "Estimativa nas tarifas Meta Índia vigentes desde {date}, antes de falhas de entrega. Números fora da Índia pagam a tarifa local. Verifique no faturamento Meta.",
+        "confirmCost": "Custo estimado: {total} com GST se tudo for entregue."
       }
     },
     "sending": {
@@ -982,7 +1035,8 @@
       "status": {
         "success": "sucesso",
         "partial": "parcial",
-        "failed": "falhou"
+        "failed": "falhou",
+        "skipped_cooldown": "ignorado (espera)"
       },
       "back": "Voltar",
       "backAria": "Voltar"
@@ -1157,7 +1211,9 @@
         "matchExact": "Exata",
         "waitForReply": "Aguardar resposta antes de continuar",
         "waitForReplyHint": "Pausa aqui até o cliente tocar em um botão ou responder (até 24h). As etapas seguintes, incluindo Se/Senão no conteúdo da mensagem, usam essa resposta.",
-        "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária."
+        "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária.",
+        "cooldown": "Espera por contato (minutos)",
+        "cooldownHint": "Após disparar para um contato, correspondências repetidas são ignoradas até expirar. Vazio = sem espera. 60 é um bom começo."
       },
       "preview": {
         "noText": "sem texto ainda",
@@ -2385,7 +2441,8 @@
       "conversationNotInAccount": "a conversa não pertence a esta conta",
       "noContactForConversation": "não foi possível identificar a conversa: sem contato",
       "noConversation": "não é possível enviar: o contato não tem uma conversa existente",
-      "tagAddedNoConversation": "a automação tag_added não pode enviar: o contato não tem uma conversa existente"
+      "tagAddedNoConversation": "a automação tag_added não pode enviar: o contato não tem uma conversa existente",
+      "cooldownSkipped": "ignorado: espera por contato ({minutes} min) ainda ativa"
     }
   },
   "Validation": {
@@ -2729,6 +2786,11 @@
       "submitFailed": "Falha ao enviar o modelo.",
       "metaApiStatus": "Erro da API da Meta: {status}",
       "syncFailed": "Falha ao sincronizar os modelos"
+    },
+    "segments": {
+      "nameRequired": "Dê um nome ao segmento.",
+      "filterRequired": "Adicione pelo menos uma tag, etapa ou filtro de atividade.",
+      "nameTaken": "Já existe um segmento com este nome."
     }
   }
 }

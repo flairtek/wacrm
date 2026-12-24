@@ -981,6 +981,30 @@ function KeywordMatchConfig({
           </p>
         )}
       </div>
+      <div>
+        <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          {t("config.cooldown")}
+        </label>
+        <Input
+          type="number"
+          min={0}
+          max={43200}
+          value={config?.cooldown_minutes ?? ""}
+          placeholder="60"
+          onChange={(e) =>
+            onChange({
+              ...config,
+              cooldown_minutes: e.target.value
+                ? Math.max(0, Number(e.target.value))
+                : undefined,
+            })
+          }
+          className="bg-muted text-foreground"
+        />
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {t("config.cooldownHint")}
+        </p>
+      </div>
     </div>
   )
 }

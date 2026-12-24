@@ -409,7 +409,9 @@
       "toastBulkDeleted": "{count} contactos eliminados",
       "filterByTag": "Filtrar por {name}",
       "removeTagFilter": "Quitar el filtro {name}",
-      "selectContact": "Seleccionar {name}"
+      "selectContact": "Seleccionar {name}",
+      "segmentsBtn": "Segmentos",
+      "mergeBtn": "Fusionar duplicados"
     },
     "form": {
       "addTitle": "Agregar contacto",
@@ -581,6 +583,47 @@
       "toastRenameFailed": "No se pudo renombrar el campo.",
       "toastDeleteFailed": "No se pudo eliminar el campo.",
       "toastDeleted": "\"{name}\" eliminado."
+    },
+    "segments": {
+      "title": "Segmentos guardados",
+      "desc": "Filtros de audiencia con nombre para reutilizar en difusiones. Cada cuenta de marca tiene sus propios segmentos.",
+      "empty": "Aún no hay segmentos. Crea el primero abajo.",
+      "createTitle": "Nuevo segmento",
+      "editTitle": "Editar segmento",
+      "namePlaceholder": "ej. Constructores de Nagpur",
+      "tags": "Etiquetas (cualquiera)",
+      "noTags": "Aún no hay etiquetas.",
+      "stages": "Etapas del pipeline (cualquiera)",
+      "noStages": "Aún no hay etapas.",
+      "activityAny": "Última actividad: cualquier momento",
+      "activityActive": "Activo en los últimos…",
+      "activityInactive": "Inactivo durante…",
+      "daysPlaceholder": "Días",
+      "activeWithinDays": "activo en los últimos {days} días",
+      "inactiveForDays": "inactivo {days}+ días",
+      "create": "Crear segmento",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "created": "Segmento creado.",
+      "updated": "Segmento actualizado.",
+      "saveError": "No se pudo guardar el segmento.",
+      "deleteError": "No se pudo eliminar el segmento.",
+      "deleteConfirm": "¿Eliminar el segmento \"{name}\"? Las difusiones ya enviadas no se afectan."
+    },
+    "merge": {
+      "title": "Fusionar contactos duplicados",
+      "desc": "Contactos con el mismo número y distinto prefijo (+91 / 0 / sin prefijo). Elige el contacto a conservar; conversaciones, notas, tratos y etiquetas se mueven a él y se guarda una auditoría. Nada se fusiona sin tu confirmación.",
+      "none": "No se encontraron posibles duplicados.",
+      "sameNumber": "Mismo número terminado en {number}",
+      "unnamed": "Contacto sin nombre",
+      "keep": "conservar este",
+      "counts": "{conversations} conversación(es) · {notes} nota(s) · {deals} trato(s) · {tags} etiqueta(s)",
+      "mergeBtn": "Fusionar en el seleccionado",
+      "confirm": "¿Fusionar {count} duplicado(s) en {name}? Su historial se mueve al contacto conservado y las filas duplicadas se eliminan.",
+      "merged": "Contactos fusionados.",
+      "mergeError": "No se pudo fusionar: {message}"
     }
   },
   "Pipelines": {
@@ -821,7 +864,8 @@
           "all": "Todos los contactos",
           "tags": "Filtrar por etiquetas",
           "customField": "Campo personalizado",
-          "csv": "Subir CSV"
+          "csv": "Subir CSV",
+          "segment": "Segmento guardado"
         },
         "allDesc": "Enviar a los {count} contactos de tu base de datos.",
         "allDescLoading": "Enviar a todos los contactos de tu base de datos.",
@@ -852,7 +896,10 @@
         "audienceSummary": "Resumen de la audiencia",
         "calculating": "Calculando…",
         "estimatedRecipients": "destinatarios estimados",
-        "selectTypeForEstimate": "Selecciona un tipo de audiencia para ver la estimación."
+        "selectTypeForEstimate": "Selecciona un tipo de audiencia para ver la estimación.",
+        "segmentDesc": "Reutiliza un filtro de audiencia guardado",
+        "selectSegment": "Selecciona un segmento",
+        "noSegments": "Aún no hay segmentos. Crea uno en Contactos → Segmentos."
       },
       "personalize": {
         "title": "Personalizar variables",
@@ -913,7 +960,13 @@
         "estimatedReach": "Alcance estimado",
         "language": "Idioma",
         "confirmTitle": "Confirmar difusión",
-        "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer."
+        "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer.",
+        "audienceSegment": "Segmento guardado",
+        "costTitle": "Costo estimado",
+        "costInclGst": "con GST, si todo se entrega",
+        "costBreakdown": "{count} destinatarios × {category} {perMessage} = {subtotal} + GST {gst}",
+        "costNote": "Estimación con tarifas de Meta India vigentes desde {date}, antes de fallos de entrega. Números fuera de India pagan su tarifa local. Verifica en tu facturación de Meta.",
+        "confirmCost": "Costo estimado: {total} con GST si todo se entrega."
       }
     },
     "sending": {
@@ -982,7 +1035,8 @@
       "status": {
         "success": "éxito",
         "partial": "parcial",
-        "failed": "fallida"
+        "failed": "fallida",
+        "skipped_cooldown": "omitido (espera)"
       },
       "back": "Atrás",
       "backAria": "Atrás"
@@ -1157,7 +1211,9 @@
         "matchExact": "Exacta",
         "waitForReply": "Esperar respuesta antes de continuar",
         "waitForReplyHint": "Se detiene aquí hasta que el cliente toque un botón o responda (hasta 24 h). Los pasos siguientes, incluido Si/Si no sobre el contenido del mensaje, usan esa respuesta.",
-        "closeConversationHint": "Cambia el estado de la conversación a \"cerrada\". No requiere configuración."
+        "closeConversationHint": "Cambia el estado de la conversación a \"cerrada\". No requiere configuración.",
+        "cooldown": "Espera por contacto (minutos)",
+        "cooldownHint": "Tras activarse para un contacto, las coincidencias repetidas se omiten hasta que expire. Vacío = sin espera. 60 es un buen inicio."
       },
       "preview": {
         "noText": "sin texto aún",
@@ -2385,7 +2441,8 @@
       "conversationNotInAccount": "la conversación no pertenece a esta cuenta",
       "noContactForConversation": "no se pudo resolver la conversación: sin contacto",
       "noConversation": "no se puede enviar: el contacto no tiene una conversación existente",
-      "tagAddedNoConversation": "la automatización tag_added no puede enviar: el contacto no tiene una conversación existente"
+      "tagAddedNoConversation": "la automatización tag_added no puede enviar: el contacto no tiene una conversación existente",
+      "cooldownSkipped": "omitido: espera por contacto ({minutes} min) aún activa"
     }
   },
   "Validation": {
@@ -2729,6 +2786,11 @@
       "submitFailed": "Error al enviar la plantilla.",
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
+    },
+    "segments": {
+      "nameRequired": "Dale un nombre al segmento.",
+      "filterRequired": "Añade al menos una etiqueta, etapa o filtro de actividad.",
+      "nameTaken": "Ya existe un segmento con este nombre."
     }
   }
 }

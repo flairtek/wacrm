@@ -501,7 +501,7 @@ export type AutomationStepType =
   | 'send_webhook'
   | 'close_conversation';
 
-export type AutomationLogStatus = 'success' | 'partial' | 'failed';
+export type AutomationLogStatus = 'success' | 'partial' | 'failed' | 'skipped_cooldown';
 
 export interface KeywordMatchTriggerConfig {
   keywords: string[];
@@ -515,6 +515,14 @@ export interface KeywordMatchTriggerConfig {
    */
   match_type: 'exact' | 'contains' | 'word';
   case_sensitive?: boolean;
+  /**
+   * Per-contact cooldown in minutes: after this automation fires for
+   * a contact, further keyword matches from that contact are skipped
+   * (logged as skipped_cooldown) until it expires. Absent/0 = no
+   * cooldown, preserving pre-feature behaviour. See
+   * `@/lib/automations/cooldown`.
+   */
+  cooldown_minutes?: number;
 }
 
 export interface TagTriggerConfig {

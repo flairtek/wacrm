@@ -46,12 +46,17 @@ export function ProfileForm() {
   const [saving, setSaving] = useState(false);
   const [emailChangePending, setEmailChangePending] = useState(false);
 
-  // Seed form state once the profile loads.
-  useEffect(() => {
-    if (!profile) return;
-    setFullName(profile.full_name ?? '');
-    setEmail(profile.email ?? '');
-  }, [profile]);
+  // Seed form state once the profile loads (and re-seed if the profile
+  // object is replaced, e.g. after refreshProfile). Render-time
+  // adjustment instead of an effect, per React's prop-change pattern.
+  const [seededProfile, setSeededProfile] = useState(profile);
+  if (seededProfile !== profile) {
+    setSeededProfile(profile);
+    if (profile) {
+      setFullName(profile.full_name ?? '');
+      setEmail(profile.email ?? '');
+    }
+  }
 
   // Cleanup object URLs to avoid leaks.
   useEffect(() => {

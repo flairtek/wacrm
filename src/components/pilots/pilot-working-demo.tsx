@@ -90,6 +90,7 @@ export function PilotWorkingDemo({ pilot }: { pilot: Pilot }) {
       const raw = localStorage.getItem(storageKey);
       if (raw) {
         const s = JSON.parse(raw) as StoredState;
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage restore after mount; reading it during render/initializer would hydration-mismatch and break the loaded-gate that prevents overwriting stored demo state
         setMessages(s.messages ?? []);
         setLead(s.lead ?? {});
         setAudit(s.audit ?? []);

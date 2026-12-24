@@ -38,7 +38,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { MessageBubble } from "./message-bubble";
 import { MessageActions } from "./message-actions";
 import { MediaLightbox } from "./media-lightbox";
@@ -276,6 +275,18 @@ export function MessageThread({
   const conversationId = conversation?.id;
   const hasUnread = (conversation?.unread_count ?? 0) > 0;
 
+  // On conversation change: clear any in-progress reply draft (a quote
+  // from conversation A must not bleed into B) and, when no conversation
+  // is selected, clear reactions. Render-time adjustment instead of
+  // effects so neither paints one frame in the new thread.
+  const [prevConversationId, setPrevConversationId] =
+    useState(conversationId);
+  if (prevConversationId !== conversationId) {
+    setPrevConversationId(conversationId);
+    setReplyTo(null);
+    if (!conversationId) setReactions([]);
+  }
+
   const mediaMessageId =
     openMedia && openMedia.conversationId === conversationId
       ? openMedia.messageId
@@ -333,10 +344,7 @@ export function MessageThread({
   // refetches the rows without also tearing down and rebuilding the
   // realtime channel.
   useEffect(() => {
-    if (!conversationId) {
-      setReactions([]);
-      return;
-    }
+    if (!conversationId) return;
     const supabase = createClient();
     let cancelled = false;
 
@@ -429,12 +437,6 @@ export function MessageThread({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [conversationId]);
-
-  // Clear any in-progress reply draft when the active conversation changes —
-  // a quote pulled from conversation A shouldn't bleed into conversation B.
-  useEffect(() => {
-    setReplyTo(null);
   }, [conversationId]);
 
   // Reset the server-side unread_count to 0 whenever an unread count
@@ -783,9 +785,10 @@ export function MessageThread({
   // The "toggle" semantic (pill click) is computed at the call site where the
   // current reactions for the bubble are already in scope — keeps this
   // function dependency-free w.r.t. the reaction list.
+  const currentUserId = user?.id;
   const postReaction = useCallback(
     async (messageId: string, emoji: string) => {
-      if (!user?.id || !conversation) {
+      if (!currentUserId || !conversation) {
         console.warn("[reactions] missing user or conversation");
         return;
       }
@@ -795,7 +798,7 @@ export function MessageThread({
       }
 
       const convId = conversation.id;
-      const userId = user.id;
+      const userId = currentUserId;
       let snapshot: MessageReaction[] = [];
 
       // Functional updater — captures the freshest reactions list, never a
@@ -840,7 +843,7 @@ export function MessageThread({
         setReactions(snapshot);
       }
     },
-    [conversation, user?.id, t],
+    [conversation, currentUserId, t],
   );
 
   const handleAssignChange = useCallback(

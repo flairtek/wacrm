@@ -59,6 +59,7 @@ export function TagManager() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- auth-gated fetch effect: clears the loading flag when signed out, otherwise fetches — setState after await; data-library migration out of scope for this lint fix
       setLoading(false);
       return;
     }

@@ -176,19 +176,23 @@ export function TemplateManager() {
   );
 
   // Resize body_samples so it always has exactly bodyVarCount entries.
-  // (We mutate via setForm in an effect so React owns the state.)
-  useEffect(() => {
+  // Render-time adjustment when the variable count changes, so the
+  // sample rows never paint with a stale length.
+  const [prevBodyVarCount, setPrevBodyVarCount] = useState(bodyVarCount);
+  if (prevBodyVarCount !== bodyVarCount) {
+    setPrevBodyVarCount(bodyVarCount);
     setForm((prev) => {
       if (prev.body_samples.length === bodyVarCount) return prev;
       const next = prev.body_samples.slice(0, bodyVarCount);
       while (next.length < bodyVarCount) next.push('');
       return { ...prev, body_samples: next };
     });
-  }, [bodyVarCount]);
+  }
 
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- auth-gated fetch effect: clears the loading flag when signed out, otherwise fetches — setState after await; data-library migration out of scope for this lint fix
       setLoading(false);
       return;
     }

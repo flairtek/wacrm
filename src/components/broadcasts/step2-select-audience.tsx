@@ -183,6 +183,7 @@ export function Step2SelectAudience({
   ]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount from Supabase/API; the loader is shared with refresh handlers and its setState runs after the await — replacing effect-fetching with a data library is out of scope for this lint fix
     fetchEstimatedCount();
   }, [fetchEstimatedCount]);
 

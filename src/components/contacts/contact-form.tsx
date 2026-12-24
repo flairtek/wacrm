@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { addContactTag, deleteContactTag } from '@/lib/contacts/tag-api';
@@ -70,17 +70,22 @@ export function ContactForm({
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [loadingTags, setLoadingTags] = useState(false);
 
-  const fetchTags = useCallback(async () => {
-    setLoadingTags(true);
-    const { data } = await supabase
-      .from('tags')
-      .select('*')
-      .order('name');
-    if (data) setTags(data);
-    setLoadingTags(false);
-  }, [supabase]);
-
-  useEffect(() => {
+  // Seed the form whenever it opens for a (possibly different) contact.
+  // Render-time adjustment keyed on the same inputs the old effect
+  // depended on, so the dialog never paints one frame with the
+  // previous contact's values.
+  const [seed, setSeed] = useState<{
+    open: boolean;
+    contact: ContactFormProps['contact'];
+    contactTags: ContactTag[];
+  } | null>(null);
+  if (
+    seed === null ||
+    seed.open !== open ||
+    seed.contact !== contact ||
+    seed.contactTags !== contactTags
+  ) {
+    setSeed({ open, contact, contactTags });
     if (open) {
       setName(contact?.name ?? '');
       setPhone(contact?.phone ?? '');
@@ -88,9 +93,26 @@ export function ContactForm({
       setCompany(contact?.company ?? '');
       setSelectedTagIds(contactTags.map((ct) => ct.tag_id));
       setDupMatch(null);
-      fetchTags();
     }
-  }, [open, contact, contactTags, fetchTags]);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void (async () => {
+      setLoadingTags(true);
+      const { data } = await supabase
+        .from('tags')
+        .select('*')
+        .order('name');
+      if (cancelled) return;
+      if (data) setTags(data);
+      setLoadingTags(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, supabase]);
 
   // Look up an existing contact with this number (new contacts only).
   // Runs on blur so we don't query on every keystroke.

@@ -86,7 +86,16 @@ export function AiThreadBanner({
   // instantly on click; re-seeds whenever the thread (or its server
   // state via realtime) changes.
   const [paused, setPaused] = useState(disabled);
-  useEffect(() => setPaused(disabled), [conversationId, disabled]);
+  // Re-seed during render when the thread/server flag changes (React's
+  // "adjust state when a prop changes" pattern) instead of an effect.
+  const [pausedSeed, setPausedSeed] = useState({ conversationId, disabled });
+  if (
+    pausedSeed.conversationId !== conversationId ||
+    pausedSeed.disabled !== disabled
+  ) {
+    setPausedSeed({ conversationId, disabled });
+    setPaused(disabled);
+  }
 
   useEffect(() => {
     if (!accountId) return;
